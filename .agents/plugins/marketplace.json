@@ -1,0 +1,20 @@
+{
+  "name": "cutroom",
+  "interface": {
+    "displayName": "cutroom"
+  },
+  "plugins": [
+    {
+      "name": "cutroom",
+      "source": {
+        "source": "local",
+        "path": "./plugins/cutroom"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

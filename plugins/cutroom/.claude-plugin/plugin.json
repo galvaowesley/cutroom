@@ -1,0 +1,26 @@
+{
+  "name": "cutroom",
+  "displayName": "cutroom",
+  "version": "2.1.0",
+  "description": "Media skills for coding agents: decks, diagrams, isometric figures, math and motion videos, narration and voice cloning, sound effects, social graphics, post-production and brands. Local, pinned, in your brand.",
+  "icon": "./assets/icon.png",
+  "author": {
+    "name": "Wesley Galvão",
+    "url": "https://github.com/galvaowesley"
+  },
+  "homepage": "https://github.com/galvaowesley/cutroom",
+  "repository": "https://github.com/galvaowesley/cutroom",
+  "license": "MIT",
+  "keywords": [
+    "media",
+    "video",
+    "deck",
+    "diagram",
+    "narration",
+    "tts",
+    "brand",
+    "manim",
+    "hyperframes",
+    "ffmpeg"
+  ]
+}

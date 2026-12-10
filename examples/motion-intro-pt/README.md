@@ -25,7 +25,7 @@
 
 ## Padrão de animação no harness
 
-As peças do estilo (anel de ícones com zoom-through, feed de foco, câmera sobre uma grade, digitação, contador, máscara circular, whip-pan, push vertical) estão em [`harness/cutroom_motionkit.js`](../../harness/cutroom_motionkit.js) (cópia em `src/intro/assets/`), e a narração com pausas naturais e tempos por palavra em [`harness/cutroom_timing.py`](../../harness/cutroom_timing.py), para qualquer idioma. O catálogo de padrões, o fluxo e o checklist estão em [`skills/cutroom-motion/references/dynamic-style.md`](../../skills/cutroom-motion/references/dynamic-style.md). Esta composição usa o kit e o render é idêntico ao da versão anterior ao kit (PSNR infinito).
+As peças do estilo (anel de ícones com zoom-through, feed de foco, câmera sobre uma grade, digitação, contador, máscara circular, whip-pan, push vertical) estão em [`harness/cutroom_motionkit.js`](../../plugins/cutroom/harness/cutroom_motionkit.js) (cópia em `src/intro/assets/`), e a narração com pausas naturais e tempos por palavra em [`harness/cutroom_timing.py`](../../plugins/cutroom/harness/cutroom_timing.py), para qualquer idioma. O catálogo de padrões, o fluxo e o checklist estão em [`skills/cutroom-motion/references/dynamic-style.md`](../../plugins/cutroom/skills/cutroom-motion/references/dynamic-style.md). Esta composição usa o kit e o render é idêntico ao da versão anterior ao kit (PSNR infinito).
 
 ## Como refazer
 

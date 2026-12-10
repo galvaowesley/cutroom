@@ -1,0 +1,32 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cutroom",
+  "displayName": "cutroom",
+  "version": "2.1.0",
+  "description": "Decks, diagrams, videos, voice and brands, made locally in your brand. Opt-in installs, pinned tools, nothing sent to the cloud.",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Show the cutroom catalog and what each component downloads",
+    "Make a 30-second explainer video of the derivative",
+    "Turn this PDF into a deck for leadership, in our brand"
+  ],
+  "author": {
+    "name": "Wesley Galvão",
+    "url": "https://github.com/galvaowesley"
+  },
+  "homepage": "https://github.com/galvaowesley/cutroom",
+  "repository": "https://github.com/galvaowesley/cutroom",
+  "license": "MIT",
+  "keywords": [
+    "media",
+    "video",
+    "deck",
+    "diagram",
+    "narration",
+    "tts",
+    "brand",
+    "manim",
+    "hyperframes",
+    "ffmpeg"
+  ]
+}

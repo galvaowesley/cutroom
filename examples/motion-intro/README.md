@@ -38,7 +38,7 @@ To make another language, copy a folder, translate the sentences in `src/timing.
 
 ## The animation pattern in the harness
 
-The pieces of the style (icon ring with zoom through, focus feed, camera on a grid, typing, counter, circle mask, whip pan, vertical push) are in [`harness/cutroom_motionkit.js`](../../harness/cutroom_motionkit.js) (copy in `src/intro/assets/`), and narration with natural pauses and per-word times in [`harness/cutroom_timing.py`](../../harness/cutroom_timing.py), for any language. The catalogue of patterns, the workflow and the checklist are in [`skills/cutroom-motion/references/dynamic-style.md`](../../skills/cutroom-motion/references/dynamic-style.md).
+The pieces of the style (icon ring with zoom through, focus feed, camera on a grid, typing, counter, circle mask, whip pan, vertical push) are in [`harness/cutroom_motionkit.js`](../../plugins/cutroom/harness/cutroom_motionkit.js) (copy in `src/intro/assets/`), and narration with natural pauses and per-word times in [`harness/cutroom_timing.py`](../../plugins/cutroom/harness/cutroom_timing.py), for any language. The catalogue of patterns, the workflow and the checklist are in [`skills/cutroom-motion/references/dynamic-style.md`](../../plugins/cutroom/skills/cutroom-motion/references/dynamic-style.md).
 
 ## How to redo it
 
