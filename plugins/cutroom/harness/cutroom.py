@@ -327,11 +327,11 @@ def status(comp):
     if comp == "diagram":
         return up_tag("archify") == UPSTREAM["archify"][1], UPSTREAM["archify"][1]
     if comp == "deck":
-        return any(os.path.exists(os.path.join(d, "cutroom-deck", "SKILL.md")) for d in agent_dirs()), "cutroom_deck library"
+        return skill_present("cutroom-deck"), "cutroom_deck library"
     if comp == "logo":
         return up_tag("logo") == UPSTREAM["logo"][1], UPSTREAM["logo"][1]
     if comp in ("graphic", "edit"):
-        return any(os.path.exists(os.path.join(d, COMPONENTS[comp]["skill"], "SKILL.md")) for d in agent_dirs()), "harness"
+        return skill_present(COMPONENTS[comp]["skill"]), "harness"
     if comp == "iso3d":
         ok = up_tag("anatomy") == UPSTREAM["anatomy"][1] and up_tag("hairline") == UPSTREAM["hairline"][1]
         return ok, f"anatomy {UPSTREAM['anatomy'][1]}, hairline {UPSTREAM['hairline'][1]}"
@@ -502,22 +502,44 @@ def write_shims():
 # --- skills --------------------------------------------------------------------------------------
 
 def agent_dirs():
-    """Skill folders of the agents chosen in install.py (default: Claude Code only)."""
+    """Skill folders of the agents chosen in install.py. Without install.py: Claude Code's, unless cutroom came as a
+    plugin, whose skills the agent already loads from the plugin (then there is nothing to copy)."""
     p = os.path.join(HOME, "agents")
     dirs = [l.strip() for l in open(p) if l.strip()] if os.path.exists(p) else []
-    return dirs or [os.path.expanduser("~/.claude/skills")]
+    if dirs or plugin_root():
+        return dirs
+    return [os.path.expanduser("~/.claude/skills")]
+
+
+def plugin_root():
+    """The plugin folder recorded by scripts/bootstrap.py (Claude Code, Codex or Antigravity plugin), or None."""
+    p = os.path.join(HOME, "plugin")
+    if not os.path.exists(p):
+        return None
+    root = open(p, encoding="utf-8").read().strip()
+    return root if root and os.path.isdir(os.path.join(root, "skills")) else None
+
+
+def skill_command(name):
+    """How to call a skill in Claude Code: /cutroom:<skill> with the plugin (it namespaces plugin skills), else /<skill>."""
+    return f"/cutroom:{name}" if plugin_root() else f"/{name}"
+
+
+def skill_present(name):
+    """The skill is loaded by some agent: copied by install.py into its folder, or shipped by the plugin."""
+    if any(os.path.exists(os.path.join(d, name, "SKILL.md")) for d in agent_dirs()):
+        return True
+    root = plugin_root()
+    return bool(root and os.path.exists(os.path.join(root, "skills", name, "SKILL.md")))
 
 
 def source_skills():
-    """skills/ of the repository clone: next to this script when running from the clone, or the one install.py wrote."""
-    repo = os.path.dirname(HARNESS)
-    if os.path.exists(os.path.join(repo, "install.py")):
-        return os.path.join(repo, "skills")
-    p = os.path.join(HOME, "source")
-    if os.path.exists(p):
-        s = os.path.join(open(p).read().strip(), "skills")
-        if os.path.isdir(s):
-            return s
+    """skills/ next to this harness (plugins/cutroom in the clone, or the plugin), or of the clone install.py wrote."""
+    for base in [os.path.dirname(HARNESS)] + ([open(os.path.join(HOME, "source")).read().strip()]
+                                             if os.path.exists(os.path.join(HOME, "source")) else []):
+        for s in (os.path.join(base, "skills"), os.path.join(base, "plugins", "cutroom", "skills")):
+            if os.path.isdir(s):
+                return s
     raise SystemExit("cutroom clone not found. Run ./install.py in the clone and try again.")
 
 
@@ -536,8 +558,11 @@ def render_skill_text(text):
 
 
 def copy_skill(name):
+    dirs = agent_dirs()
+    if not dirs:  # plugin only: the agent loads the skill from the plugin
+        return
     src = os.path.join(source_skills(), name)
-    for d in agent_dirs():
+    for d in dirs:
         dst = os.path.join(d, name)
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
@@ -712,7 +737,7 @@ def free_gb():
 
 
 def skill_installed(skill):
-    return any(os.path.exists(os.path.join(d, skill, "SKILL.md")) for d in agent_dirs())
+    return skill_present(skill)
 
 
 def catalog_rows(pre):
@@ -741,7 +766,7 @@ def cmd_catalog(a):
         print(f"  {'✓' if skill_installed(skill) else '·'} /{skill}: {what}")
     print("\nBy choice")
     for r in rows:
-        print(f"/{r['skill']}  {'(installed)' if r['skill_installed'] else ''}\n  {r['what']}")
+        print(f"{skill_command(r['skill'])}  {'(installed)' if r['skill_installed'] else ''}\n  {r['what']}")
         for c in r["components"]:
             mark = "✓" if c["installed"] else ("✗" if c["missing"] else "·")
             opt = " [optional]" if c.get("optional") else ""
@@ -771,7 +796,7 @@ def cmd_doctor(a):
         print(f"  {'✓' if v['ok'] else '✗'} {k:<8} {v['info'] or ''}" + ("" if v["ok"] else f"   → {v['fix']}"))
     print("\nComponents")
     for c, v in comps.items():
-        print(f"  {'✓' if v['installed'] else '·'} {c:<12} {v['detail'] if v['installed'] else 'not installed'}  (/{v['skill']})")
+        print(f"  {'✓' if v['installed'] else '·'} {c:<12} {v['detail'] if v['installed'] else 'not installed'}  ({skill_command(v['skill'])})")
     avail = upd.get("available") if isinstance(upd, dict) else None
     if avail:
         print("\nUpstream updates")

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Plugin manifests and bootstrap
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Manifests match VERSION
+        run: python3 scripts/sync_manifests.py --check
+
+      - name: Manifests are valid JSON
+        run: |
+          for f in plugins/cutroom/.claude-plugin/plugin.json plugins/cutroom/.codex-plugin/plugin.json \
+                   plugins/cutroom/.antigravity-plugin/plugin.json plugins/cutroom/hooks/hooks.json \
+                   plugins/cutroom/hooks.json .claude-plugin/marketplace.json .agents/plugins/marketplace.json; do
+            python3 -m json.tool "$f" > /dev/null && echo "ok $f"
+          done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Claude Code validates the plugin and the marketplace
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate plugins/cutroom --strict
+          claude plugin validate .
+
+      - name: Plugin bootstrap prepares a fresh home, then does nothing
+        run: |
+          export HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
+          python3 plugins/cutroom/scripts/bootstrap.py --strict
+          test "$(cat "$HOME/.local/share/cutroom/harness/VERSION")" = "$(cat plugins/cutroom/VERSION)"
+          test -x "$HOME/.local/share/cutroom/bin/cutroom"
+          test -z "$(python3 plugins/cutroom/scripts/bootstrap.py --quiet --strict)"
+
+      - name: install.py still installs from the clone
+        run: |
+          export HOME="$RUNNER_TEMP/home-clone" && mkdir -p "$HOME"
+          python3 install.py --agent cursor
+          test -f "$HOME/.cursor/skills/cutroom-init/SKILL.md"
+          python3 install.py --uninstall
+
+      - name: Harness tests
+        run: python3 plugins/cutroom/harness/tests/test_voice_language.py

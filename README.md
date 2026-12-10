@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="harness/brands/cutroom/logos/wordmark-deep.svg">
-    <source media="(prefers-color-scheme: light)" srcset="harness/brands/cutroom/logos/wordmark.svg">
-    <img src="harness/brands/cutroom/logos/wordmark.svg" height="72" alt="cutroom">
+    <source media="(prefers-color-scheme: dark)" srcset="plugins/cutroom/harness/brands/cutroom/logos/wordmark-deep.svg">
+    <source media="(prefers-color-scheme: light)" srcset="plugins/cutroom/harness/brands/cutroom/logos/wordmark.svg">
+    <img src="plugins/cutroom/harness/brands/cutroom/logos/wordmark.svg" height="72" alt="cutroom">
   </picture>
 </p>
 
@@ -78,7 +78,7 @@ link, to open the `.mp4` with sound.
 <p align="center">
   <a href="examples/math-gradient-descent/out/gradient-descent.mp4"><strong>▶ Watch &amp; listen (<code>gradient-descent.mp4</code> · 49.8 s · 1080×1920)</strong></a> ·
   <a href="examples/math-gradient-descent/">script, scene and sound cues</a> ·
-  <a href="skills/cutroom-math/references/style-and-nuances.md">the style it follows</a>
+  <a href="plugins/cutroom/skills/cutroom-math/references/style-and-nuances.md">the style it follows</a>
 </p>
 
 `cutroom-math` + `cutroom-sound` · ManimGX 3D + Kokoro + 122 `earshot` cues. A surface is sliced into a curve; zooming in turns the curve into
@@ -97,9 +97,49 @@ from above in an isometric view; the camera then orbits the figure, closes in on
 
 ## Install
 
-### Fastest way — hand the repository link to your coding agent
+Prerequisites: Python 3.10+ and [`uv`](https://docs.astral.sh/uv/) (plus `git` for a clone). Each component asks for
+the rest (Node 22, Chrome, ffmpeg) and the catalog says when something is missing. Whichever way you install, nothing
+heavy is downloaded until you choose components in `cutroom-init`.
 
-Paste this into **Claude Code**, **Cursor**, **Codex**, **Antigravity**, **Gemini CLI**, or **Kiro**:
+### Plugin (recommended for Claude Code, Codex and Antigravity)
+
+The plugin ships every `cutroom-*` skill, updates by version and keeps no copies in your skill folders. On the first
+session it prepares the cutroom home (a few MB: the harness, `env.sh`, the shortcuts) and downloads nothing else.
+
+**Claude Code**
+
+```text
+/plugin marketplace add galvaowesley/cutroom
+/plugin install cutroom@cutroom
+```
+
+Skills are namespaced by the plugin: start with `/cutroom:cutroom-init`. Update with `/plugin marketplace update cutroom`.
+
+**Codex**
+
+```bash
+codex plugin marketplace add galvaowesley/cutroom
+```
+
+Then run `codex`, open `/plugins`, install **cutroom** and call `$cutroom-init`. Codex asks you to review the plugin's
+start-up hook; if you skip it, `cutroom-init` prepares the home itself on its first run.
+
+**Antigravity**
+
+```bash
+git clone https://github.com/galvaowesley/cutroom.git
+agy plugin install ./cutroom/plugins/cutroom
+```
+
+Then ask "use the cutroom-init skill". Update with `git pull` and the same `agy plugin install`.
+
+Already installed cutroom with `install.py` for one of these agents? Use one way per agent: run
+`python3 install.py --uninstall`, then `python3 install.py --agent <agents without plugins>` if you still use Cursor,
+Gemini CLI or Kiro. The plugin warns at start-up when it finds old copies.
+
+### Hand the repository link to your coding agent
+
+Paste this into **Cursor**, **Gemini CLI** or **Kiro** (or any agent above, if you prefer the clone):
 
 ```text
 Install and configure https://github.com/galvaowesley/cutroom on my machine, then run cutroom-init.
@@ -109,9 +149,6 @@ Your coding agent will clone the repository, run `python3 install.py`, detect yo
 opt-in `cutroom-init` catalog so you can choose which components to download.
 
 ### Manual CLI setup
-
-Prerequisites: `git`, Python 3.10+ and [`uv`](https://docs.astral.sh/uv/). Each component asks for the rest (Node 22,
-Chrome, ffmpeg) and the catalog says when something is missing.
 
 ```bash
 git clone https://github.com/galvaowesley/cutroom.git
@@ -220,15 +257,28 @@ Part of this repository's examples were finished this way, with Claude Code orch
 | cutroom home (harness, envs, models, brands, voices, config) | `~/.local/share/cutroom` | `%LOCALAPPDATA%\cutroom` |
 | any other folder | `python3 install.py --home <dir>` | `py -3 install.py --home <dir>` |
 | pieces | `~/Documents/cutroom/<date>-<slug>/{src,work,out}` (`cutroom config output_dir`) | same |
-| skills | each agent's skill folder (`~/.claude/skills`, `~/.cursor/skills`, `~/.agents/skills`, `~/.gemini/antigravity/skills`, `~/.kiro/skills`) | same, under the user profile |
+| skills (plugin) | the agent's plugin cache (`~/.claude/plugins`, `~/.codex/plugins`, `~/.gemini/config/plugins`) | same |
+| skills (`install.py`) | each agent's skill folder (`~/.claude/skills`, `~/.cursor/skills`, `~/.agents/skills`, `~/.gemini/antigravity/skills`, `~/.kiro/skills`) | same, under the user profile |
+
+With the plugin and a home outside the default (Windows, or `--home`), `~/.local/share/cutroom` is linked to the
+real home (a junction on Windows), because the skills in a plugin read that path.
 
 ```
-harness/          cutroom.py (CLI), cutroom_brand.py, cutroom_book.py, cutroom_voice.py, cutroom_script.py,
-                  cutroom_render.py, cutroom_edit.py, cutroom_crew.py, cutroom_deck/, record_html.mjs,
-                  conventions.md, envs/*/uv.lock, brands/
-skills/<name>/    SKILL.md (+ references/), Agent Skills format
-examples/         one folder per piece, with src/, out/ and a README
-install.py        cross-platform installer (install.sh and install.ps1 wrap it)
+plugins/cutroom/                  the plugin: the same folder Claude Code, Codex and Antigravity install
+  .claude-plugin/plugin.json      manifests, generated by scripts/sync_manifests.py from VERSION
+  .codex-plugin/plugin.json
+  .antigravity-plugin/plugin.json
+  hooks/hooks.json, hooks.json    start-up hook (Claude Code and Codex; Antigravity) → scripts/bootstrap.py
+  VERSION                         the plugin version (SemVer), the only place to change it
+  harness/                        cutroom.py (CLI), cutroom_brand.py, cutroom_book.py, cutroom_voice.py, cutroom_script.py,
+                                  cutroom_render.py, cutroom_edit.py, cutroom_crew.py, cutroom_install.py, cutroom_deck/,
+                                  record_html.mjs, conventions.md, envs/*/uv.lock, brands/
+  skills/<name>/                  SKILL.md (+ references/), Agent Skills format
+.claude-plugin/marketplace.json   Claude Code marketplace (Codex reads it too)
+.agents/plugins/marketplace.json  Codex marketplace
+examples/                         one folder per piece, with src/, out/ and a README (not part of the plugin)
+install.py                        installer from a clone (install.sh and install.ps1 wrap it)
+scripts/sync_manifests.py         writes the manifests and marketplaces; --check in CI
 ```
 
 ## Pinned versions and privacy
@@ -239,7 +289,7 @@ by git tag. Telemetry is off, cloud API keys are unset in the shell the skills u
 cloud service unless you ask. You can keep every version strictly pinned, or use `cutroom updates` to listen to the
 upstream repositories and apply updates with manual approval (`ask`, default) or pre-approved automatic updates
 (`cutroom updates policy --mode auto` / `--approve <source>`). To upgrade a default repository pin: change it in
-`harness/cutroom.py` or `harness/envs/<env>/pyproject.toml`, `uv lock`, rerun the component's example, open a PR.
+`plugins/cutroom/harness/cutroom.py` or `plugins/cutroom/harness/envs/<env>/pyproject.toml`, `uv lock`, rerun the component's example, open a PR.
 
 ## Credits and third-party repositories
 
@@ -278,8 +328,10 @@ sources at the pinned version, each under its own license (see [Credits and thir
 
 ## Contributing
 
-- A skill is `skills/<name>/SKILL.md`, Markdown only; code goes in `harness/`.
+- A skill is `plugins/cutroom/skills/<name>/SKILL.md`, Markdown only; code goes in `plugins/cutroom/harness/`.
+- A release bumps `plugins/cutroom/VERSION`, runs `python3 scripts/sync_manifests.py` and tags `v<VERSION>`; CI checks
+  that the manifests match and the release workflow refuses a tag that differs from `VERSION`.
 - Frontmatter in the [Agent Skills](https://agentskills.io) format: `name`, `description` (with "Use when..." and
   "Usage: ..."), `metadata.version` (SemVer).
-- Write agent-neutral steps ("ask with options"); the "Agents" table in `harness/conventions.md` translates them.
+- Write agent-neutral steps ("ask with options"); the "Agents" table in `plugins/cutroom/harness/conventions.md` translates them.
 - `main` only accepts changes through pull requests. A new or changed skill comes with a new or updated example.
