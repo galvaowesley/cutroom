@@ -1,0 +1,11 @@
+{
+  "cutroom-bootstrap": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/bootstrap.py --quiet || python ./scripts/bootstrap.py --quiet",
+        "timeout": 60
+      }
+    ]
+  }
+}

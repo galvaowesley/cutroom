@@ -64,4 +64,4 @@ cutroom edit gif out/gradient-descent.mp4 -o out/preview.gif --start 34 --durati
 earshot sheet out/gradient-descent.mp4 --cues src/cues.json -o out/sound-sheet.png
 ```
 
-The style rules behind it are in [`skills/cutroom-math/references/style-and-nuances.md`](../../skills/cutroom-math/references/style-and-nuances.md), section 6.
+The style rules behind it are in [`skills/cutroom-math/references/style-and-nuances.md`](../../plugins/cutroom/skills/cutroom-math/references/style-and-nuances.md), section 6.

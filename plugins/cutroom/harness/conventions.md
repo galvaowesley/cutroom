@@ -6,8 +6,10 @@ with the same versions, in the chosen brand, without sending data out of the mac
 ## Environment
 
 - The cutroom home is `~/.local/share/cutroom` on Linux and macOS and `%LOCALAPPDATA%\cutroom` on Windows, unless the
-  person installed it elsewhere (`install.py --home <dir>`). The skills you are reading already point at the real
-  home: use the paths exactly as written.
+  person installed it elsewhere (`install.py --home <dir>`). Use the paths exactly as written: an `install.py` copy of
+  the skills already points at the real home, and when cutroom came as a plugin (Claude Code, Codex, Antigravity),
+  `~/.local/share/cutroom` is linked to the real home by `scripts/bootstrap.py` (a junction on Windows). On Windows,
+  where a step says `env.sh`, use `env.ps1`.
 - Each shell call is a fresh shell. Start every command that uses a tool with
   `. ~/.local/share/cutroom/env.sh && ...` (Windows PowerShell: `. "<home>\env.ps1"; ...`). It puts the shortcuts
   on the PATH (`cutroom`, `tts`, `voice`, `deck`, `docling`, `manimgx`, `hyperframes`, `archify`, `record-html`,
@@ -131,3 +133,4 @@ equivalent:
 | parallel work, same agent | subagents (`Agent`) | subagents if available (Kiro has them); otherwise in sequence |
 | parallel work, any provider | `cutroom crew run crew.json` (see `cutroom-studio`) | the same |
 | publish a page | `Artifact` | deliver the file |
+| call a cutroom skill | `/cutroom:<skill>` as a plugin, `/<skill>` from `install.py` | Codex `$<skill>`; Cursor, Kiro `/<skill>`; Antigravity, Gemini: "use the <skill> skill" |

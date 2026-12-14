@@ -73,7 +73,7 @@ Two ways, chosen by what the person has:
 - **Crew across providers:** `cutroom crew` runs each part on a headless agent CLI (Claude Code, Cursor, Codex, Antigravity,
   Gemini CLI, Kiro), each following a cutroom skill and writing only its own files. You stay the orchestrator.
   1. `cutroom crew runtimes`: which CLIs exist here and whether the cutroom skills are installed for them
-     (`python3 install.py --agent ...` adds agents). Use only providers the person already uses (conventions,
+     (the cutroom plugin, or `python3 install.py --agent ...`, adds agents). Use only providers the person already uses (conventions,
      Privacy), and say which part goes to which provider.
   2. Write `$J/work/crew.json` (start from `cutroom crew example`). One task per independent part, with `runtime`,
      `skill`, a precise `prompt` (the scene numbers of `SCRIPT.md`, the output file names, the brand) and `writes`

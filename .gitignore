@@ -14,10 +14,10 @@ work/
 logs/
 
 # generated per install from brand.json
-harness/brands/*/tokens.css
-harness/brands/*/fonts.css
-harness/brands/*/book/
-harness/brands/*/specimen.*
+plugins/cutroom/harness/brands/*/tokens.css
+plugins/cutroom/harness/brands/*/fonts.css
+plugins/cutroom/harness/brands/*/book/
+plugins/cutroom/harness/brands/*/specimen.*
 
 .env
 .env.*

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Install cutroom's entry point for Claude Code, Cursor, Codex, Antigravity and Kiro, on Linux, macOS or Windows.
+"""Install cutroom from this clone for Claude Code, Cursor, Codex, Antigravity and Kiro, on Linux, macOS or Windows.
+
+Claude Code, Codex and Antigravity can also install cutroom as a plugin (see the README): no clone, versioned
+updates. This installer is the way for Cursor, Gemini CLI and Kiro, and for working on cutroom itself.
 
 Nothing heavy is downloaded here: only the harness (a few MB, with the built-in brands) and the base skills
 (cutroom-init, cutroom-studio, cutroom-script, cutroom-brand). Everything else is chosen later, inside the agent,
@@ -23,8 +26,10 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
-sys.path.insert(0, str(REPO / "harness"))
+PLUGIN = REPO / "plugins" / "cutroom"  # skills/, harness/ and VERSION: the same folder the plugins ship
+sys.path.insert(0, str(PLUGIN / "harness"))
 import cutroom_home  # noqa: E402
+import cutroom_install  # noqa: E402
 
 BASE_SKILLS = ["cutroom-init", "cutroom-studio", "cutroom-script", "cutroom-brand"]
 
@@ -102,15 +107,10 @@ def main():
     dirs = [agent_dir(x) for x in agents]
 
     # Neutral engine: scripts, brands, conventions and locks, outside the agent folders.
-    home.mkdir(parents=True, exist_ok=True)
-    shutil.rmtree(home / "harness", ignore_errors=True)
-    shutil.copytree(REPO / "harness", home / "harness",
-                    ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", "specimen.*", ".venv"))
+    cutroom_install.sync_harness(home, PLUGIN)
     (home / "source").write_text(str(REPO), encoding="utf-8")
     (home / "agents").write_text("".join(f"{d}\n" for d in dirs), encoding="utf-8")
-
-    sys.path.insert(0, str(home / "harness"))
-    import cutroom  # the copy in the home, so paths point there
+    cutroom = cutroom_install.load_cutroom(home)  # the copy in the home, so paths point there
 
     cfg = cutroom.load_config()
     if a.output:
@@ -124,7 +124,7 @@ def main():
     for name in ALL_AGENTS:
         d = agent_dir(name)
         for s in sorted(d.glob("cutroom-*")) if d.is_dir() else []:
-            if (REPO / "skills" / s.name).is_dir() and s.name not in skills:
+            if (PLUGIN / "skills" / s.name).is_dir() and s.name not in skills:
                 skills.append(s.name)
     for d in dirs:
         d.mkdir(parents=True, exist_ok=True)
@@ -137,6 +137,9 @@ def main():
     print(f"\nHome: {home}\nPieces: {cfg['output_dir']} · language {cfg['language']} · brand {cfg['brand']}")
     print("\nReady. In the agent, call the cutroom-init skill to see the catalog and choose what to install:")
     print("  Claude Code, Cursor and Kiro: /cutroom-init    Codex: $cutroom-init    Antigravity: ask \"use the cutroom-init skill\"")
+    if {"claude", "codex", "antigravity"} & set(agents):
+        print("Claude Code, Codex and Antigravity can install cutroom as a plugin instead (README, Install): versioned "
+              "updates, no copies in the skill folders. Use one way per agent, not both.")
     print(f"Or in a terminal: {shell} ; cutroom catalog")
     return 0
 

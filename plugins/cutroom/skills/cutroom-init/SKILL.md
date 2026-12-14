@@ -13,6 +13,15 @@ costs on disk, and installs only the choice. Read the shared conventions first:
 
 `cutroom` = `~/.local/share/cutroom/bin/cutroom` (after `. ~/.local/share/cutroom/env.sh`).
 
+## Step 0: plugin bootstrap
+
+If this skill came in a plugin (Claude Code, Codex or Antigravity), the file `../../scripts/bootstrap.py` exists next to
+this skill's folder. Run it before anything else: `python3 <this skill's folder>/../../scripts/bootstrap.py` (Windows:
+`py -3`). It copies the harness into the cutroom home and generates `env.sh` and `bin/` when the plugin version
+changed, downloads nothing heavy, and returns at once when everything is current. Show any line starting with `!` to
+the person (for example, skills copied earlier by `install.py` that now duplicate the plugin's). If the file does not
+exist, cutroom was installed from a clone with `install.py`: go on.
+
 ## Step 1: mode
 
 | Argument | Do |
@@ -71,7 +80,8 @@ Run `cutroom setup <components> --yes`. `extract` and `voice-clone` take minutes
 component, setup:
 
 1. downloads what it needs: locked Python environment, pinned npm CLI, official skill at the pinned tag, models;
-2. copies the matching `cutroom-*` skill into the skill folder of each agent chosen in `install.py`;
+2. copies the matching `cutroom-*` skill into the skill folder of each agent chosen in `install.py` (as a plugin, the
+   skill is already there and nothing is copied);
 3. regenerates `env.sh`, `env.ps1` and the shortcuts in `bin/`.
 
 If it fails midway, show the error. Setup is idempotent: running again continues where it stopped.
@@ -101,8 +111,9 @@ Summarize:
 - if a new skill does not show up, open a new agent session;
 - where pieces go (`cutroom paths` → `output_dir`), the active brand (`cutroom brand list`) and the default voice
   (`voice list`);
-- how to update: `git pull` in the clone, `python3 install.py` again and, if a pinned version changed,
-  `cutroom-init <component>`.
+- how to update: as a plugin, through the agent (Claude Code: `/plugin marketplace update cutroom`; Codex:
+  `codex plugin marketplace upgrade`; Antigravity: `git pull` and `agy plugin install` again); from a clone,
+  `git pull` and `python3 install.py` again. If a pinned version changed, `cutroom-init <component>`.
 
 ## Step 5: remove
 

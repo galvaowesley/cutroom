@@ -52,6 +52,11 @@ jobs:
             if [ -z "$TITLE" ]; then
               TITLE="$TAG"
             fi
+            # Refuse before creating anything: the tag must be the plugin version
+            if [ "$TAG" != "v$(cat plugins/cutroom/VERSION)" ]; then
+              echo "::error::$TAG differs from plugins/cutroom/VERSION. Bump VERSION and run scripts/sync_manifests.py first."
+              exit 1
+            fi
             # Create tag if it doesn't exist yet
             if ! git rev-parse "$TAG" >/dev/null 2>&1; then
               git config user.name "github-actions[bot]"
@@ -65,6 +70,15 @@ jobs:
           fi
           echo "tag=$TAG" >> $GITHUB_OUTPUT
           echo "title=$TITLE" >> $GITHUB_OUTPUT
+
+      - name: Tag matches the plugin version
+        run: |
+          WANT="v$(cat plugins/cutroom/VERSION)"
+          if [ "${{ steps.vars.outputs.tag }}" != "$WANT" ]; then
+            echo "::error::tag ${{ steps.vars.outputs.tag }} differs from plugins/cutroom/VERSION ($WANT). Bump VERSION and run scripts/sync_manifests.py first."
+            exit 1
+          fi
+          python3 scripts/sync_manifests.py --check
 
       - name: Generate Release and Notes
         uses: softprops/action-gh-release@v2

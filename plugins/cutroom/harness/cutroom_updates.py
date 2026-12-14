@@ -306,9 +306,18 @@ def cutroom_repo_dir() -> str | None:
         except OSError:
             pass
     repo = os.path.dirname(HARNESS)
-    if os.path.exists(os.path.join(repo, "install.py")) or os.path.isdir(os.path.join(repo, ".git")):
-        return repo
+    for cand in (repo, os.path.dirname(os.path.dirname(repo))):  # <repo>/harness (old) or <repo>/plugins/cutroom/harness
+        if os.path.exists(os.path.join(cand, "install.py")) or os.path.isdir(os.path.join(cand, ".git")):
+            return cand
     return None
+
+
+def repo_harness(repo_dir: str) -> str:
+    """harness/ inside a clone, in the plugin layout (plugins/cutroom/harness) or the old one (harness/)."""
+    for h in (os.path.join(repo_dir, "plugins", "cutroom", "harness"), os.path.join(repo_dir, "harness")):
+        if os.path.isdir(h):
+            return h
+    return os.path.join(repo_dir, "harness")
 
 
 def read_ref_marker(dest: str) -> dict[str, str] | None:
@@ -647,7 +656,7 @@ def update_pin_in_cutroom_py(name: str, new_ref: str) -> list[str]:
     candidates = [os.path.join(HARNESS, "cutroom.py")]
     repo_dir = cutroom_repo_dir()
     if repo_dir:
-        repo_cutroom = os.path.join(repo_dir, "harness", "cutroom.py")
+        repo_cutroom = os.path.join(repo_harness(repo_dir), "cutroom.py")
         if os.path.abspath(repo_cutroom) not in [os.path.abspath(p) for p in candidates]:
             candidates.append(repo_cutroom)
 
